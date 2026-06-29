@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎰 KMR FASHION 4<sup>th</sup> Anniversary Spin Wheel on Discounts</title>
+    <style>
+        /* ───────────── RESET & BASE ───────────── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(ellipse at center, #1a1a2e, #0f0f1a);
+            padding: 20px;
+        }
+
+        /* ───────────── CONTAINER ───────────── */
+        .container {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 30px 40px 45px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), inset 0 0 80px rgba(255, 215, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            max-width: 650px;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        /* ───────────── TITLE ───────────── */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, #ffd700, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.95rem;
+            margin-bottom: 22px;
+            letter-spacing: 2px;
+        }
+
+        /* ───────────── WHEEL WRAPPER ───────────── */
+        .wheel-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            aspect-ratio: 1/1;
+        }
+
+        /* ───────────── CANVAS ───────────── */
+        #wheelCanvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 8px rgba(255, 215, 0, 0.2),
+                0 0 0 16px rgba(255, 215, 0, 0.08),
+                0 20px 60px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            transition: box-shadow 0.3s;
+            background: transparent;
+        }
+
+        #wheelCanvas:hover {
+            box-shadow:
+                0 0 0 8px rgba(255, 215, 0, 0.35),
+                0 0 0 16px rgba(255, 215, 0, 0.12),
+                0 25px 70px rgba(0, 0, 0, 0.7);
+        }
+
+        /* ───────────── POINTER ───────────── */
+        .pointer {
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            filter: drop-shadow(0 8px 20px rgba(255, 215, 0, 0.5));
+        }
+
+        .pointer svg {
+            display: block;
+            width: 65px;
+            height: 65px;
+        }
+
+        /* ───────────── SPIN BUTTON (center) ───────────── */
+        .spin-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 30% 30%, #ffd700, #f57c00);
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow:
+                0 4px 24px rgba(255, 215, 0, 0.5),
+                inset 0 2px 8px rgba(255, 255, 255, 0.5),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.2);
+            transition: 0.2s;
+            text-transform: uppercase;
+            user-select: none;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.06);
+            box-shadow:
+                0 6px 32px rgba(255, 215, 0, 0.7),
+                inset 0 2px 8px rgba(255, 255, 255, 0.6),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .spin-btn:active:not(:disabled) {
+            transform: translate(-50%, -50%) scale(0.94);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: translate(-50%, -50%) scale(0.96);
+        }
+
+        .spin-btn .icon {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        .spin-btn .icon img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .spin-btn .label {
+            font-size: 0.65rem;
+            opacity: 0.8;
+            display: block;
+            margin-top: 1px;
+        }
+
+        /* ───────────── RESULT MODAL ───────────── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.4s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: linear-gradient(145deg, #1e1e3a, #13132a);
+            border-radius: 40px;
+            padding: 40px 48px 48px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            transform: scale(0.85) translateY(30px);
+            transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal .emoji-big {
+            font-size: 4.2rem;
+            margin-bottom: 8px;
+            display: block;
+            animation: bounceEmoji 0.8s ease infinite alternate;
+        }
+
+        @keyframes bounceEmoji {
+            0% {
+                transform: scale(1) rotate(-4deg);
+            }
+
+            100% {
+                transform: scale(1.1) rotate(4deg);
+            }
+        }
+
+        .modal h2 {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .modal .offer-display {
+            font-size: 4.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+            margin: 6px 0 4px;
+        }
+
+        .modal .offer-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .modal .desc {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+            margin: 18px 0 26px;
+            line-height: 1.5;
+        }
+
+        .modal .btn-close {
+            background: linear-gradient(135deg, #ffd700, #f57c00);
+            border: none;
+            padding: 14px 44px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 6px 24px rgba(255, 215, 0, 0.3);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .modal .btn-close:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 36px rgba(255, 215, 0, 0.5);
+        }
+
+        /* ───────────── HISTORY / FOOTER ───────────── */
+        .history {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            min-height: 28px;
+        }
+
+        .history strong {
+            color: rgba(255, 215, 0, 0.5);
+            font-weight: 600;
+        }
+
+        /* ───────────── SPIN COUNTER ───────────── */
+        .spin-counter {
+            margin-top: 8px;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+        .spin-counter strong {
+            color: rgba(255, 215, 0, 0.4);
+            font-weight: 600;
+        }
+
+        /* ───────────── RESPONSIVE ───────────── */
+        @media (max-width: 550px) {
+            .container {
+                padding: 20px 16px 30px;
+                border-radius: 32px;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .subtitle {
+                font-size: 0.8rem;
+                margin-bottom: 14px;
+            }
+
+            .spin-btn {
+                width: 64px;
+                height: 64px;
+                font-size: 0.9rem;
+            }
+
+            .spin-btn .icon {
+                font-size: 1.2rem;
+            }
+
+            .spin-btn .label {
+                font-size: 0.55rem;
+            }
+
+            .pointer svg {
+                width: 34px;
+                height: 34px;
+            }
+
+            .pointer {
+                top: -14px;
+            }
+
+            .modal {
+                padding: 30px 20px 34px;
+            }
+
+            .modal .offer-display {
+                font-size: 3.2rem;
+            }
+
+            .modal h2 {
+                font-size: 1.4rem;
+            }
+
+            .modal .emoji-big {
+                font-size: 3.2rem;
+            }
+
+            .modal .btn-close {
+                padding: 12px 32px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .spin-btn {
+                width: 52px;
+                height: 52px;
+                font-size: 0.7rem;
+            }
+
+            .spin-btn .icon {
+                font-size: 1rem;
+            }
+
+            .spin-btn .label {
+                font-size: 0.25rem;
+            }
+
+            .pointer svg {
+                width: 28px;
+                height: 28px;
+            }
+
+            .pointer {
+                top: -10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── MAIN CONTAINER ─── -->
+    <div class="container">
+         <img src="kmr-white.png" width="200">
+        <h1 style="margin-top: -25px;"><span> 4<sup>th</sup> Anniversary </span>Spin Wheel</h1>
+        <p class="subtitle">✦ spin the wheel &amp; claim your offer ✦</p>
+
+        <div class="wheel-wrapper">
+            <!-- Pointer (top) -->
+            <div class="pointer" aria-hidden="true">
+                <svg viewBox="0 0 44 44" fill="none">
+                    <defs>
+                        <linearGradient id="pointerGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ffd700" />
+                            <stop offset="100%" stop-color="#f57c00" />
+                        </linearGradient>
+                        <filter id="pointerShadow">
+                            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#ffd700" flood-opacity="0.5" />
+                        </filter>
+                    </defs>
+                    <polygon points="22,40 6,6 38,6" fill="url(#pointerGrad)" filter="url(#pointerShadow)" stroke="#fff"
+                        stroke-width="1.5" />
+                    <circle cx="22" cy="14" r="4" fill="#fff" opacity="0.3" />
+                </svg>
+            </div>
+
+            <!-- Canvas Wheel -->
+
+            <canvas id="wheelCanvas" width="600" height="600"></canvas>
+
+            <!-- Spin Button (center) -->
+            <button class="spin-btn" id="spinBtn" aria-label="Spin the wheel">
+                <span class="icon">
+                    <style>
+                        .rounded-circle{
+                             border-radius: 50% !important;
+                             width: 300% !important;                             
+                        }
+                    </style>
+                        <img src="kmr-circle.gif" class="rounded-circle"   >
+                     
+                </span>
+                <!-- <span class="label">🎲SPIN</span> -->
+            </button>
+        </div>
+
+        <div class="history" id="history">last spin: <strong>—</strong></div>
+        <div class="spin-counter" id="spinCounter">spins in current block: <strong id="blockCount">0</strong> / 100</div>
+    </div>
+
+    <!-- ─── RESULT MODAL ─── -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" role="dialog" aria-labelledby="resultTitle">
+            <span class="emoji-big" id="resultEmoji">🎉</span>
+            <h2 id="resultTitle">You Won!</h2>
+            <div class="offer-display" id="resultOffer">30% OFF</div>
+            <div class="offer-label">your exclusive offer</div>
+            <p class="desc" id="resultDesc">Congrats! Use this offer on your next purchase.</p>
+            <button class="btn-close" id="modalCloseBtn">🔄 Spin Again</button>
+        </div>
+    </div>
+
+    <script>
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  CONFIG
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const OFFERS = [
+            { label: '30%', value: 20, color: '#F44336' },
+            { label: '5%', value: 5, color: '#4CAF50' },
+            { label: '10%', value: 10, color: '#2196F3' },
+            { label: '15%', value: 15, color: '#9C27B0' },
+            { label: '50%', value: 50, color: '#FFD700' }, // index 4 = 50% OFF
+            { label: '5%', value: 5, color: '#4CAF50' },
+            { label: '10%', value: 10, color: '#2196F3' },
+            { label: '20%', value: 15, color: '#E91E63' },
+            { label: '5%', value: 5, color: '#009688' },
+            { label: '10%', value: 10, color: '#FF9800' },
+
+        ];
+
+        const SEG_COUNT = OFFERS.length;
+        const SEG_ANGLE = (2 * Math.PI) / SEG_COUNT;
+        const FIFTY_INDEX = 4; // index of 50% offer
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DOM REFS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const historyEl = document.getElementById('history');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const resultOffer = document.getElementById('resultOffer');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultDesc = document.getElementById('resultDesc');
+        const resultTitle = document.getElementById('resultTitle');
+        const blockCountEl = document.getElementById('blockCount');
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  STATE  —  guarantees 50% exactly once per 100 spins
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let currentRotation = 0;
+        let isSpinning = false;
+        let lastWinIndex = -1;
+
+        // Block tracking: 50% appears exactly once within each 100-spin block
+        let spinsInBlock = 0; // 0…99
+        let fiftyPosition = -1; // the spin number (0-99) within the block where 50% will land
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DRAWING
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function drawWheel(rotation) {
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const radius = Math.min(w, h) * 0.44;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // glow ring
+            const grad = ctx.createRadialGradient(cx, cy, radius * 0.92, cx, cy, radius * 1.06);
+            grad.addColorStop(0, 'rgba(255,215,0,0)');
+            grad.addColorStop(0.7, 'rgba(255,215,0,0)');
+            grad.addColorStop(1, 'rgba(255,215,0,0.15)');
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 1.06, 0, 2 * Math.PI);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // segments
+            for (let i = 0; i < SEG_COUNT; i++) {
+                const start = i * SEG_ANGLE + rotation;
+                const end = start + SEG_ANGLE;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = OFFERS[i].color;
+                ctx.fill();
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+                ctx.stroke();
+
+                // text
+                const mid = start + SEG_ANGLE / 2;
+                const textR = radius * 0.66;
+                const tx = cx + Math.cos(mid) * textR;
+                const ty = cy + Math.sin(mid) * textR;
+
+                ctx.save();
+                ctx.translate(tx, ty);
+                ctx.rotate(mid + Math.PI / 2);
+
+                ctx.fillStyle = '#fff';
+                ctx.font = `bold ${radius * 0.17}px 'Segoe UI', system-ui, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                ctx.shadowBlur = 8;
+                ctx.fillText(OFFERS[i].label, 0, 0);
+
+                ctx.shadowBlur = 4;
+                ctx.font = `${radius * 0.07}px 'Segoe UI', system-ui, sans-serif`;
+                ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                ctx.fillText('OFF', 0, radius * 0.18);
+
+                ctx.restore();
+            }
+
+            // center ring
+            const innerR = radius * 0.17;
+            const grd2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, innerR);
+            grd2.addColorStop(0, 'rgba(255,255,255,0.1)');
+            grd2.addColorStop(0.5, 'rgba(255,215,0,0.05)');
+            grd2.addColorStop(1, 'rgba(255,215,0,0.2)');
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, 2 * Math.PI);
+            ctx.fillStyle = grd2;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255,215,0,0.2)';
+            ctx.stroke();
+
+            // outer accents
+            for (let i = 0; i < SEG_COUNT; i++) {
+                const a = i * SEG_ANGLE + rotation;
+                const x1 = cx + Math.cos(a) * (radius + 2);
+                const y1 = cy + Math.sin(a) * (radius + 2);
+                const x2 = cx + Math.cos(a) * (radius + 10);
+                const y2 = cy + Math.sin(a) * (radius + 10);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = 'rgba(255,215,0,0.2)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  HELPERS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function getSegmentIndex(rotation) {
+            const pointerAngle = -Math.PI / 2;
+            let raw = (pointerAngle - rotation) % (2 * Math.PI);
+            if (raw < 0) raw += 2 * Math.PI;
+            return Math.floor(raw / SEG_ANGLE) % SEG_COUNT;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SPIN LOGIC  —  2 sec duration, always forward,
+        //  50% appears exactly once per 100 spins
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+
+            // ── pick target index ──
+            let targetIndex;
+
+            // If we haven't set a fiftyPosition for this block, pick one randomly (0-99)
+            if (fiftyPosition === -1) {
+                fiftyPosition = Math.floor(Math.random() * 100);
+            }
+
+            // Check if this spin is the designated 50% spin
+            if (spinsInBlock === fiftyPosition) {
+                targetIndex = FIFTY_INDEX; // force 50%
+            } else {
+                // Randomly pick from all offers EXCEPT the 50% one
+                const available = OFFERS.map((_, i) => i).filter(i => i !== FIFTY_INDEX);
+                targetIndex = available[Math.floor(Math.random() * available.length)];
+            }
+
+            // ── calculate target rotation ──
+            const targetCenter = targetIndex * SEG_ANGLE + SEG_ANGLE / 2;
+            const baseTarget = -Math.PI / 2 - targetCenter;
+
+            const extraRotations = 4 + Math.floor(Math.random() * 4);
+            let targetRotation = baseTarget + extraRotations * 2 * Math.PI;
+
+            // ensure forward movement
+            let delta = targetRotation - currentRotation;
+            while (delta < 0) delta += 2 * Math.PI;
+            delta += 2 * Math.PI * 2; // extra smoothness
+
+            const startRotation = currentRotation;
+            const endRotation = startRotation + delta;
+
+            // ── 2-second animation ──
+            const duration = 2000;
+            const startTime = performance.now();
+
+            function easeOutQuart(t) {
+                return 1 - Math.pow(1 - t, 4);
+            }
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = easeOutQuart(progress);
+
+                currentRotation = startRotation + delta * eased;
+                drawWheel(currentRotation);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentRotation = endRotation;
+                    drawWheel(currentRotation);
+
+                    // determine winner
+                    const winIdx = getSegmentIndex(currentRotation);
+                    lastWinIndex = winIdx;
+                    const offer = OFFERS[winIdx];
+
+                    // update history
+                    historyEl.innerHTML = `last spin: <strong>${offer.label} OFF</strong>`;
+
+                    // ── update block counter ──
+                    spinsInBlock++;
+                    // if we've completed 100 spins, reset the block
+                    if (spinsInBlock >= 100) {
+                        spinsInBlock = 0;
+                        fiftyPosition = -1; // new block → new random position
+                    }
+                    blockCountEl.textContent = spinsInBlock;
+
+                    // show result
+                    showResult(offer);
+
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  RESULT MODAL
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function showResult(offer) {
+            const emojis = ['🎉', '🎊', '✨', '🏆', '💎', '🔥', '⭐', '🎯'];
+            const msgs = [
+                'Amazing! Use this offer now!',
+                'You\'re on fire! Claim your discount.',
+                'Lucky you! Don\'t let this expire!',
+                'What a win! Grab your offer today.',
+                'Congratulations! This is your day!',
+                'Spin & win — you got it! 🍀',
+                'Exclusive offer just for you!',
+                'Wow! That\'s a sweet deal!',
+            ];
+
+            resultEmoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            resultOffer.textContent = `${offer.label} OFF`;
+            resultDesc.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+            resultTitle.textContent = `🎯 You Won!`;
+
+            const hue = offer.value <= 10 ? 140 : offer.value <= 20 ? 210 : offer.value <= 30 ? 30 : 0;
+            resultOffer.style.background = `linear-gradient(135deg, hsl(${hue}, 90%, 55%), hsl(${hue + 30}, 90%, 45%))`;
+            resultOffer.style.webkitBackgroundClip = 'text';
+            resultOffer.style.webkitTextFillColor = 'transparent';
+
+            modalOverlay.classList.add('show');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('show');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  EVENT BINDING
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        spinBtn.addEventListener('click', spin);
+
+        modalCloseBtn.addEventListener('click', () => {
+            closeModal();
+        });
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && !modalOverlay.classList.contains('show') && !isSpinning) {
+                e.preventDefault();
+                spin();
+            }
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  RESPONSIVE CANVAS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const size = Math.round(rect.width * dpr);
+            if (canvas.width !== size || canvas.height !== size) {
+                canvas.width = size;
+                canvas.height = size;
+                drawWheel(currentRotation);
+            }
+        }
+
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(canvas);
+
+        setTimeout(() => {
+            resizeCanvas();
+            drawWheel(0);
+            // initialise block counter display
+            blockCountEl.textContent = '0';
+        }, 50);
+
+        window.addEventListener('resize', resizeCanvas);
+
+        console.log('🎰 Spin Wheel ready! 50% appears exactly once per 100 spins (random position).');
+    </script>
+</body>
+
+</html>
